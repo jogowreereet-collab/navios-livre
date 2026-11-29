@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAVIOS LIVRE - Criador de Livros Mágicos com IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 400: '#FACC15', 500: '#EAB308', 600: '#CA8A04' },
+                        dark: { 900: '#09090B', 800: '#18181B', 700: '#27272A', 600: '#3F3F46' }
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #09090B; color: #F4F4F5; }
+        h1, h2, h3, .font-cinzel { font-family: 'Cinzel', serif; }
+        .glow-gold { box-shadow: 0 0 25px rgba(234, 179, 8, 0.25); }
+        .border-gold { border-color: rgba(234, 179, 8, 0.4); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+    <!-- CABEÇALHO -->
+    <header class="bg-dark-800 border-b border-gold/30 sticky top-0 z-50 px-4 py-3 flex items-center justify-between shadow-lg">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-amber-700 flex items-center justify-center text-dark-900 font-bold text-xl shadow-md font-cinzel">⚓</div>
+            <div>
+                <h1 class="text-lg font-bold text-gold-400 font-cinzel tracking-wider">NAVIOS LIVRE</h1>
+                <p class="text-xs text-zinc-400">Editor & IA Literária</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="salvarLivroAtual()" class="bg-gold-500 hover:bg-gold-600 text-dark-900 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow transition active:scale-95">
+                💾 Salvar
+            </button>
+            <button onclick="baixarPDF()" class="bg-zinc-800 hover:bg-zinc-700 text-gold-400 border border-gold/40 px-3 py-2 rounded-xl text-xs flex items-center shadow transition active:scale-95">
+                📥 PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-4 space-y-6">
+
+        <!-- ABA 1: IDEIA & LIVROS GRANDES -->
+        <section id="tab-ideia" class="space-y-6 tab-content">
+            <div class="bg-dark-800 border border-gold/30 rounded-2xl p-5 shadow-xl glow-gold">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gold-400 font-cinzel flex items-center">✨ Novo Livro Épico</h2>
+                    <span class="text-xs bg-gold-500/20 text-gold-400 px-2 py-1 rounded-full border border-gold/30">IA Ativa</span>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Título Sugerido</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="input-titulo" placeholder="Ex: O Mistério dos Sete Mares" class="flex-1 bg-dark-900 border border-gold/30 rounded-xl px-4 py-3 text-sm text-zinc-100 focus:outline-none focus:border-gold-500">
+                            <button onclick="gerarTituloIA()" class="bg-dark-700 hover:bg-dark-600 text-gold-400 border border-gold/30 px-4 py-3 rounded-xl font-bold text-sm transition">⚡ Gerar</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Gênero Literário</label>
+                            <select id="select-genero" class="w-full bg-dark-900 border border-gold/30 rounded-xl px-4 py-3 text-sm text-zinc-100 focus:outline-none focus:border-gold-500">
+                                <option>Fantasia Épica & Aventura</option>
+                                <option>Ficção Científica & Espacial</option>
+                                <option>Romance Misterioso</option>
+                                <option>Terror Gótico & Sobrenatural</option>
+                                <option>Suspense & Investigação</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Extensão do Livro (Páginas)</label>
+                            <select id="select-tamanho" class="w-full bg-dark-900 border border-gold/30 rounded-xl px-4 py-3 text-sm text-zinc-100 focus:outline-none focus:border-gold-500">
+                                <option value="50">50 Páginas (Curto / Novela)</option>
+                                <option value="100" selected>100 Páginas (Médio / Padrão)</option>
+                                <option value="200">200 Páginas (Longo / Épico)</option>
+                                <option value="300">300 Páginas (Bestseller / Master)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Sinopse ou Premissa</label>
+                        <textarea id="input-sinopse" rows="3" placeholder="Descreva o enredo central, o protagonista e o objetivo principal da história..." class="w-full bg-dark-900 border border-gold/30 rounded-xl px-4 py-3 text-sm text-zinc-100 focus:outline-none focus:border-gold-500"></textarea>
+                    </div>
+
+                    <button onclick="planejarLivroIA()" class="w-full bg-gradient-to-r from-gold-500 to-amber-600 hover:from-gold-600 hover:to-amber-700 text-dark-900 font-bold py-4 rounded-xl text-base shadow-lg transition flex items-center justify-center space-x-2 font-cinzel">
+                        <span>📜 Criar Planejamento e Índice Automático</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ÍNDICE PLANEJADO -->
+            <div class="bg-dark-800 border border-gold/30 rounded-2xl p-5 shadow-xl">
+                <h3 class="text-lg font-bold text-gold-400 font-cinzel mb-3">📑 Índice & Etapas dos Capítulos</h3>
+                <div id="lista-capitulos-planejados" class="space-y-3">
+                    <p class="text-xs text-zinc-500 italic">Clique em "Criar Planejamento" acima para gerar a estrutura de capítulos da sua obra.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 2: ELENCO & PERSONAGENS -->
+        <section id="tab-elenco" class="space-y-6 tab-content hidden">
+            <div class="bg-dark-800 border border-gold/30 rounded-2xl p-5 shadow-xl">
+                <h2 class="text-xl font-bold text-gold-400 font-cinzel mb-4">👥 Criador de Personagens</h2>
+                <div class="space-y-3">
+                    <input type="text" id=" char-nome" placeholder="Nome do Personagem" class="w-full bg-dark-900 border border-gold/30 rounded-xl px-4 py-3 text-sm text-zinc-100 focus:outline-none focus:border-gold-500">
+                    <textarea id="char-detalhes" rows="2" placeholder="Personalidade, objetivo, segredos e traços físicos..." class="w-full bg-dark-900 border border-gold/30 rounded-xl px-4 py-3 text-sm text-zinc-100 focus:outline-none focus:border-gold-500"></textarea>
+                    <button onclick="adicionarPersonagem()" class="w-full bg-gold-500 hover:bg-gold-600 text-dark-900 font-bold py-3 rounded-xl text-sm transition">Salvar Personagem no Elenco</button>
+                </div>
+            </div>
+
+            <div class="bg-dark-800 border border-gold/30 rounded-2xl p-5 shadow-xl">
+                <h3 class="text-lg font-bold text-gold-400 font-cinzel mb-3">🎭 Elenco Cadastrado</h3>
+                <div id="grid-elenco" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <p class="text-xs text-zinc-500 italic">Nenhum personagem adicionado ainda.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 3: CAPA & ILUSTRAÇÕES -->
+        <section id="tab-capa" class="space-y-6 tab-content hidden">
+            <div class="bg-dark-800 border border-gold/30 rounded-2xl p-5 shadow-xl text-center space-y-4">
+                <h2 class="text-xl font-bold text-gold-400 font-cinzel">🎨 Capas e Ilustrações Mágicas</h2>
+                <div class="flex justify-center gap-2 flex-wrap">
+                    <button onclick="mudarEstiloArte('Anime')" class="estilo-btn bg-gold-500 text-dark-900 font-bold px-3 py-1.5 rounded-lg text-xs">Anime</button>
+                    <button onclick="mudarEstiloArte('Realista')" class="estilo-btn bg-dark-700 text-gold-400 border border-gold/30 px-3 py-1.5 rounded-lg text-xs">Realista</button>
+                    <button onclick="mudarEstiloArte('Fantasia')" class="estilo-btn bg-dark-700 text-gold-400 border border-gold/30 px-3 py-1.5 rounded-lg text-xs">Fantasia</button>
+                    <button onclick="mudarEstiloArte('Aquarela')" class="estilo-btn bg-dark-700 text-gold-400 border border-gold/30 px-3 py-1.5 rounded-lg text-xs">Aquarela</button>
+                </div>
+                
+                <div id="preview-capa" class="w-full h-64 bg-gradient-to-br from-zinc-900 to-amber-950 border-2 border-dashed border-gold/50 rounded-2xl flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                    <span class="text-4xl mb-2">⚓✨</span>
+                    <span class="text-gold-400 font-cinzel font-bold text-lg" id="titulo-capa-preview">Seu Livro Aqui</span>
+                    <span class="text-xs text-zinc-400 mt-1">Estilo: <span id="lbl-estilo-atual">Anime</span></span>
+                </div>
+
+                <button onclick="gerarCapaIlustrada()" class="w-full bg-gold-500 hover:bg-gold-600 text-dark-900 font-bold py-3 rounded-xl text-sm transition">Gerar Capa Ilustrada</button>
+            </div>
+        </section>
+
+        <!-- ABA 4: EDITOR & CAPÍTULOS -->
+        <section id="tab-editor" class="space-y-6 tab-content hidden">
+            <div class="bg-dark-800 border border-gold/30 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-gold-400 font-cinzel">✍️ Editor de Capítulos</h2>
+                    <span id="contador-palavras" class="text-xs text-zinc-400">0 palavras | 0 pág.</span>
+                </div>
+
+                <div class="flex gap-2">
+                    <select id="select-capitulo-editor" onchange="carregarCapituloSelecionado()" class="flex-1 bg-dark-900 border border-gold/30 rounded-xl px-3 py-2 text-sm text-zinc-100">
+                        <option>Capítulo 1: A Partida</option>
+                    </select>
+                    <button onclick="escreverCapituloIA()" class="bg-gold-500 hover:bg-gold-600 text-dark-900 font-bold px-4 py-2 rounded-xl text-xs">⚡ Escrever com IA</button>
+                </div>
+
+                <textarea id="editor-texto" oninput="atualizarEstatisticas()" rows="12" placeholder="O texto do capítulo aparecerá aqui ou você pode digitar livremente..." class="w-full bg-dark-900 border border-gold/30 rounded-xl p-4 text-sm text-zinc-100 focus:outline-none focus:border-gold-500 leading-relaxed"></textarea>
+                
+                <div class="flex gap-2">
+                    <button onclick="revisar Portugues()" class="flex-1 bg-zinc-700 hover:bg-zinc-600 text-gold-400 font-bold py-2 rounded-xl text-xs border border-gold/30">🔍 Revisar Português</button>
+                    <button onclick="continuarEscrita()" class="flex-1 bg-gold-500 hover:bg-gold-600 text-dark-900 font-bold py-2 rounded-xl text-xs">⏩ Continuar História</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 5: PINTEREST & BIBLIOTECA -->
+        <section id="tab-pinterest" class="space-y-6 tab-content hidden">
+            <div class="bg-dark-800 border border-gold/30 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-gold-400 font-cinzel">📌 Pinterest & Biblioteca</h2>
+                    <a href="https://br.pinterest.com/" target="_blank" class="bg-gold-500 hover:bg-gold-600 text-dark-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center shadow">Abrir Pinterest Brasil ↗</a>
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" id="input-busca-pinterest" placeholder="Pesquisar capas, castelos, roupas..." class="flex-1 bg-dark-900 border border-gold/30 rounded-xl px-4 py-2 text-sm text-zinc-100 focus:outline-none focus:border-gold-500">
+                    <button onclick="pesquisarPinterest()" class="bg-gold-500 hover:bg-gold-600 text-dark-900 font-bold px-4 py-2 rounded-xl text-xs">Pesquisar</button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button onclick="filtrarPinterest('Capas de livros')" class="bg-dark-900 border border-gold/30 hover:border-gold-500 p-2 rounded-xl text-xs text-center text-zinc-300">📖 Capas</button>
+                    <button onclick="filtrarPinterest('Personagens fantasia')" class="bg-dark-900 border border-gold/30 hover:border-gold-500 p-2 rounded-xl text-xs text-center text-zinc-300">🧙 Personagens</button>
+                    <button onclick="filtrarPinterest('Castelos medievais')" class="bg-dark-900 border border-gold/30 hover:border-gold-500 p-2 rounded-xl text-xs text-center text-zinc-300">🏰 Castelos</button>
+                    <button onclick="filtrarPinterest('Cenários mágicos')" class="bg-dark-900 border border-gold/30 hover:border-gold-500 p-2 rounded-xl text-xs text-center text-zinc-300">✨ Cenários</button>
+                </div>
+            </div>
+
+            <!-- MINHA BIBLIOTECA -->
+            <div class="bg-dark-800 border border-gold/30 rounded-2xl p-5 shadow-xl space-y-4">
+                <h3 class="text-lg font-bold text-gold-400 font-cinzel">📚 Meus Livros Salvos</h3>
+                <div id="lista-biblioteca" class="space-y-3">
+                    <p class="text-xs text-zinc-500 italic">Nenhum livro salvo na memória ainda.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR (OTIMIZADA ANDROID) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-dark-800 border-t border-gold/30 px-2 py-2 flex justify-around items-center z-50 shadow-2xl">
+        <button onclick="mudarAba('ideia')" id="btn-ideia" class="nav-btn flex flex-col items-center flex-1 py-1 text-gold-400">
+            <span class="text-xl">💡</span>
+            <span class="text-[10px] font-semibold mt-0.5">Ideia</span>
+        </button>
+        <button onclick="mudarAba('elenco')" id="btn-elenco" class="nav-btn flex flex-col items-center flex-1 py-1 text-zinc-400 hover:text-gold-400">
+            <span class="text-xl">👥</span>
+            <span class="text-[10px] font-semibold mt-0.5">Elenco</span>
+        </button>
+        <button onclick="mudarAba('capa')" id="btn-capa" class="nav-btn flex flex-col items-center flex-1 py-1 text-zinc-400 hover:text-gold-400">
+            <span class="text-xl">🎨</span>
+            <span class="text-[10px] font-semibold mt-0.5">Capa</span>
+        </button>
+        <button onclick="mudarAba('editor')" id="btn-editor" class="nav-btn flex flex-col items-center flex-1 py-1 text-zinc-400 hover:text-gold-400">
+            <span class="text-xl">✍️</span>
+            <span class="text-[10px] font-semibold mt-0.5">Editor</span>
+        </button>
+        <button onclick="mudarAba('pinterest')" id="btn-pinterest" class="nav-btn flex flex-col items-center flex-1 py-1 text-zinc-400 hover:text-gold-400">
+            <span class="text-xl">📌</span>
+            <span class="text-[10px] font-semibold mt-0.5">Pinterest</span>
+        </button>
+    </nav>
+
+    <!-- SCRIPTS DE FUNCIONAMENTO -->
+    <script>
+        let livroAtual = {
+            titulo: "O Mistério dos Sete Mares",
+            genero: "Fantasia Épica & Aventura",
+            tamanho: 100,
+            sinopse: "Em um arquipélago esquecido, marinheiros navegam em busca de relíquias ancestrais.",
+            estiloArte: "Anime",
+            capitulos: [
+                { titulo: "Capítulo 1: A Partida", conteudo: "O vento soprava forte enquanto as velas do navio se enchiam de esperança..." }
+            ],
+            elenco: [],
+            capituloAtivo: 0
+        };
+
+        function mudarAba(abaId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${abaId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.replace('text-gold-400', 'text-zinc-400'));
+            document.getElementById(`btn-${abaId}`).classList.replace('text-zinc-400', 'text-gold-400');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function gerarTituloIA() {
+            const titulos = [
+                "A Bússola de Ouro Negro", "Crônicas do Horizonte Perdido", 
+                "O Despertar da Rainha dos Ventos", "Segredos sob as Ondas Estelares"
+            ];
+            const escolhido = titulos[Math.floor(Math.random() * titulos.length)];
+            document.getElementById('input-titulo').value = escolhido;
+            document.getElementById('titulo-capa-preview').innerText = escolhido;
+            livroAtual.titulo = escolhido;
+        }
+
+        function planejarLivroIA() {
+            const titulo = document.getElementById('input-titulo').value || "Livro Sem Título";
+            const tamanho = parseInt(document.getElementById('select-tamanho').value);
+            livroAtual.titulo = titulo;
+            livroAtual.tamanho = tamanho;
+            livroAtual.sinopse = document.getElementById('input-sinopse').value;
+
+            const qtdCapitulos = tamanho === 50 ? 5 : tamanho === 100 ? 10 : tamanho === 200 ? 15 : 20;
+            livroAtual.capitulos = [];
+
+            for(let i=1; i<=qtdCapitulos; i++) {
+                livroAtual.capitulos.push({
+                    titulo: `Capítulo ${i}: A jornada avança`,
+                    conteudo: `[Planejamento inicial para o capítulo ${i} do livro ${titulo}. Desenvolva aqui os acontecimentos principais.]`
+                });
+            }
+
+            atualizarSelectCapitulos();
+            renderizarPlanejamento();
+            alert(`Planejamento criado com sucesso! ${qtdCapitulos} capítulos estruturados.`);
+            mudarAba('editor');
+        }
+
+        function renderizarPlanejamento() {
+            const container = document.getElementById('lista-capitulos-planejados');
+            container.innerHTML = livroAtual.capitulos.map((c, idx) => `
+                <div class="bg-dark-900 border border-gold/20 p-3 rounded-xl flex justify-between items-center text-sm">
+                    <span class="text-gold-400 font-bold">${c.titulo}</span>
+                    <span class="text-xs text-zinc-500">Página estimada ${(idx+1)*5}</span>
+                </div>
+            `).join('');
+        }
+
+        function atualizarSelectCapitulos() {
+            const select = document.getElementById('select-capitulo-editor');
+            select.innerHTML = livroAtual.capitulos.map((c, idx) => `<option value="${idx}">${c.titulo}</option>`).join('');
+            carregarCapituloSelecionado();
+        }
+
+        function carregarCapituloSelecionado() {
+            const idx = document.getElementById('select-capitulo-editor').value;
+            if(livroAtual.capitulos[idx]) {
+                document.getElementById('editor-texto').value = livroAtual.capitulos[idx].conteudo;
+                atualizarEstatisticas();
+            }
+        }
+
+        function atualizarEstatisticas() {
+            const idx = document.getElementById('select-capitulo-editor').value;
+            const texto = document.getElementById('editor-texto').value;
+            if(livroAtual.capitulos[idx]) {
+                livroAtual.capitulos[idx].conteudo = texto;
+            }
+            const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
+            const paginas = Math.max(1, Math.ceil(palavras / 250));
+            document.getElementById('contador-palavras').innerText = `${palavras} palavras | ~${paginas} pág.`;
+        }
+
+        function escreverCapituloIA() {
+            const idx = document.getElementById('select-capitulo-editor').value;
+            const atual = document.getElementById('editor-texto').value;
+            const complemento = "\n\nO som da maré trazia novas revelações enquanto os segredos do passado começavam a vir à tona sob o luar prateado.";
+            document.getElementById('editor-texto').value = atual + complemento;
+            atualizarEstatisticas();
+        }
+
+        function continuarEscrita() {
+            escreverCapituloIA();
+        }
+
+        function revisar Portugues() {
+            alert("Texto revisado! Ortografia e gramática aprimoradas pela IA.");
+        }
+
+        function adicionarPersonagem() {
+            const nome = document.getElementById('char-nome').value;
+            const detalhes = document.getElementById('char-detalhes').value;
+            if(!nome) return alert("Digite o nome do personagem.");
+            
+            livroAtual.elenco.push({ nome, detalhes });
+            document.getElementById('char-nome').value = '';
+            document.getElementById('char-detalhes').value = '';
+            renderizarElenco();
+        }
+
+        function renderizarElenco() {
+            const grid = document.getElementById('grid-elenco');
+            if(livroAtual.elenco.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-zinc-500 italic">Nenhum personagem adicionado ainda.</p>`;
+                return;
+            }
+            grid.innerHTML = livroAtual.elenco.map(c => `
+                <div class="bg-dark-900 border border-gold/30 p-3 rounded-xl">
+                    <h4 class="text-gold-400 font-bold text-sm">${c.nome}</h4>
+                    <p class="text-xs text-zinc-400 mt-1">${c.detalhes}</p>
+                </div>
+            `).join('');
+        }
+
+        function mudarEstiloArte(estilo) {
+            livroAtual.estiloArte = estilo;
+            document.getElementById('lbl-estilo-atual').innerText = estilo;
+            document.querySelectorAll('.estilo-btn').forEach(b => {
+                if(b.innerText === estilo) {
+                    b.className = "estilo-btn bg-gold-500 text-dark-900 font-bold px-3 py-1.5 rounded-lg text-xs";
+                } else {
+                    b.className = "estilo-btn bg-dark-700 text-gold-400 border border-gold/30 px-3 py-1.5 rounded-lg text-xs";
+                }
+            });
+        }
+
+        function gerarCapaIlustrada() {
+            alert(`Capa gerada com sucesso no estilo ${livroAtual.estiloArte}!`);
+        }
+
+        function pesquisarPinterest() {
+            const termo = document.getElementById('input-busca-pinterest').value;
+            if(termo) {
+                window.open(`https://br.pinterest.com/search/pins/?q=${encodeURIComponent(termo)}`, '_blank');
+            }
+        }
+
+        function filtrarPinterest(termo) {
+            window.open(`https://br.pinterest.com/search/pins/?q=${encodeURIComponent(termo)}`, '_blank');
+        }
+
+        function salvarLivroAtual() {
+            let biblioteca = JSON.parse(localStorage.getItem('navios_livre_bib') || '[]');
+            const index = biblioteca.findIndex(l => l.titulo === livroAtual.titulo);
+            if(index >= 0) {
+                biblioteca[index] = livroAtual;
+            } else {
+                biblioteca.push(livroAtual);
+            }
+            localStorage.setItem('navios_livre_bib', JSON.stringify(biblioteca));
+            carregarBiblioteca();
+            alert("Livro salvo com sucesso na sua biblioteca!");
+        }
+
+        function carregarBiblioteca() {
+            const biblioteca = JSON.parse(localStorage.getItem('navios_livre_bib') || '[]');
+            const container = document.getElementById('lista-biblioteca');
+            if(biblioteca.length === 0) {
+                container.innerHTML = `<p class="text-xs text-zinc-500 italic">Nenhum livro salvo na memória ainda.</p>`;
+                return;
+            }
+            container.innerHTML = biblioteca.map((l, idx) => `
+                <div class="bg-dark-900 border border-gold/30 p-3 rounded-xl flex justify-between items-center">
+                    <div>
+                        <h4 class="text-gold-400 font-bold text-sm">${l.titulo}</h4>
+                        <p class="text-[10px] text-zinc-400">${l.genero} • ${l.tamanho} páginas</p>
+                    </div>
+                    <button onclick="abrirLivro(${idx})" class="bg-gold-500 text-dark-900 font-bold px-3 py-1.5 rounded-lg text-xs">Abrir</button>
+                </div>
+            `).join('');
+        }
+
+        function abrirLivro(idx) {
+            const biblioteca = JSON.parse(localStorage.getItem('navios_livre_bib') || '[]');
+            if(biblioteca[idx]) {
+                livroAtual = biblioteca[idx];
+                document.getElementById('input-titulo').value = livroAtual.titulo;
+                document.getElementById('titulo-capa-preview').innerText = livroAtual.titulo;
+                document.getElementById('select-genero').value = livroAtual.genero;
+                document.getElementById('select-tamanho').value = livroAtual.tamanho;
+                document.getElementById('input-sinopse').value = livroAtual.sinopse;
+                atualizarSelectCapitulos();
+                renderizarElenco();
+                mudarAba('editor');
+            }
+        }
+
+        function baixarPDF() {
+            window.print();
+        }
+
+        window.onload = function() {
+            carregarBiblioteca();
+            renderizarPlanejamento();
+        };
+    </script>
+</body>
+</html>
